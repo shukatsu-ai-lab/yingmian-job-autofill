@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>应聘小助手</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <h1>应聘小助手</h1>
+    <p class="sub">填入后请人工核对，不会自动提交</p>
+  </header>
+
+  <nav class="tabs">
+    <button id="tab-profile" class="tab active" type="button">个人档案</button>
+    <button id="tab-greeting" class="tab" type="button">开场白</button>
+  </nav>
+
+  <main>
+    <section id="panel-profile" class="panel active">
+      <div id="profile-fields"></div>
+      <div class="json-row">
+        <button id="btn-import" type="button">JSON 导入</button>
+        <button id="btn-export" type="button">JSON 导出</button>
+        <button id="btn-clear" type="button">清空</button>
+        <input id="file-import" type="file" accept="application/json,.json" hidden>
+      </div>
+    </section>
+
+    <section id="panel-greeting" class="panel">
+      <label class="field-label" for="greeting-text">开场白文本</label>
+      <textarea id="greeting-text" rows="8" placeholder="粘贴或编辑开场白…"></textarea>
+      <button id="btn-insert-greeting" class="primary" type="button">插入开场白到聊天框</button>
+      <p class="hint">只插入文本，不会自动发送。</p>
+    </section>
+  </main>
+
+  <button id="btn-fill" class="primary" type="button">一键填入当前网页</button>
+  <p id="status" class="status" role="status"></p>
+
+  <footer>
+    <a href="https://yingmian.zmtgo.cn/tools/" target="_blank" rel="noopener">面试工具集</a>
+    <span>·</span>
+    <a href="https://yingmian.zmtgo.cn/" target="_blank" rel="noopener">应聘助手主页</a>
+  </footer>
+
+  <script src="field-matcher.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

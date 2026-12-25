@@ -1,0 +1,29 @@
+# Node / 构建产物
+node_modules/
+npm-debug.log*
+yarn-error.log*
+dist/
+build/
+*.tgz
+
+# 环境变量与密钥（本项目零依赖零密钥，此条目为防误提交的双保险）
+.env
+.env.*
+*.pem
+*.key
+
+# 编辑器 / 系统杂项
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# 本地临时数据（导出的个人档案 JSON 一律不入库）
+*.local.json
+profile-*.json
+tmp/
+.agent/
+*.log
+__pycache__/

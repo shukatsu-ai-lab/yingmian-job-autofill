@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "赢面网申自动填表助手（开源轻量版）",
+  "description": "在网申/招聘页面一键填入个人档案与开场白。填入后请人工核对，本扩展不会自动提交表单，也不处理验证码。",
+  "version": "1.0.0",
+  "permissions": ["storage", "activeTab", "scripting"],
+  "action": {
+    "default_popup": "src/popup.html",
+    "default_title": "赢面网申填表助手",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["src/field-matcher.js", "src/content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>赢面 · 模拟网申表单（离线演示页）</title>
+<style>
+  /* ============ 暖纸白风格，零依赖，可离线打开 ============ */
+  :root {
+    --paper: #fbf6ec;
+    --card: #fffdf7;
+    --line: #eadfca;
+    --ink: #3f3527;
+    --ink-soft: #7a6a4f;
+    --ink-faint: #9a8a6f;
+    --accent: #d9814e;
+    --accent-deep: #c05a2e;
+    --accent-grad: linear-gradient(135deg, #e07a45, #c95f33);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font: 15px/1.7 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--paper); color: var(--ink);
+    padding: 24px 16px 80px;
+  }
+  .wrap { max-width: 780px; margin: 0 auto; }
+
+  header.banner {
+    background: linear-gradient(135deg, #fdf9f0, #f5ead4);
+    border: 1px solid var(--line); border-radius: 14px;
+    padding: 22px 24px; margin-bottom: 20px;
+  }
+  header.banner h1 { font-size: 20px; color: #4a3a26; margin-bottom: 6px; }
+  header.banner h1 .logo {
+    display: inline-block; width: 26px; height: 26px; border-radius: 8px;
+    background: var(--accent-grad); color: #fff; font-size: 14px; font-weight: 800;
+    text-align: center; line-height: 26px; margin-right: 8px; vertical-align: -3px;
+  }
+  header.banner p { font-size: 13px; color: var(--ink-soft); }
+  header.banner .badge {
+    display: inline-block; font-size: 12px; color: var(--accent-deep);
+    border: 1px solid #e8b998; background: #fdf3e7; border-radius: 999px;
+    padding: 1px 10px; margin: 8px 6px 0 0;
+  }
+
+  nav.menu {
+    display: flex; gap: 8px; margin-bottom: 20px;
+  }
+  nav.menu button {
+    flex: 1; border: 1px solid var(--line); background: var(--card); color: var(--ink-soft);
+    border-radius: 10px; padding: 10px 0; font-size: 14px; cursor: pointer;
+  }
+  nav.menu button.on { border-color: var(--accent); color: var(--accent-deep); font-weight: 700; background: #fff7ee; }
+
+  form.card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 24px; box-shadow: 0 4px 16px rgba(120, 90, 40, .06);
+  }
+  form.card.hidden { display: none; }
+  .sec-title {
+    font-size: 14px; font-weight: 700; color: #6a5a3f;
+    padding-left: 10px; border-left: 3px solid var(--accent);
+    margin: 22px 0 14px;
+  }
+  .sec-title:first-child { margin-top: 0; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; }
+  .field.full { grid-column: 1 / -1; }
+  .field > label { display: block; font-size: 13px; color: var(--ink-soft); margin-bottom: 5px; }
+  .field > label .req { color: #d04a3a; margin-left: 2px; }
+  .field input, .field select, .field textarea {
+    width: 100%; border: 1px solid #e0d4ba; border-radius: 8px;
+    background: #fffef9; padding: 9px 12px; font: inherit; color: var(--ink);
+  }
+  .field textarea { resize: vertical; min-height: 72px; }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(217, 129, 78, .15);
+  }
+  .field .hint { font-size: 12px; color: var(--ink-faint); margin-top: 4px; }
+
+  /* 表格布局（测试脚本对「表格前一格是标签」的识别） */
+  table.tlayout { width: 100%; border-collapse: collapse; margin-top: 4px; }
+  table.tlayout th, table.tlayout td { border: 1px solid var(--line); padding: 9px 12px; font-size: 13px; text-align: left; }
+  table.tlayout th { background: #f7efdf; color: #6a5a3f; width: 130px; font-weight: 600; }
+  table.tlayout input { width: 100%; border: 1px solid #e0d4ba; border-radius: 6px; padding: 6px 10px; font: inherit; }
+
+  .actions { margin-top: 26px; display: flex; gap: 10px; }
+  .actions button {
+    flex: 1; border-radius: 10px; padding: 12px 0; font-size: 15px; font-weight: 700; cursor: pointer;
+  }
+  .btn-submit { border: 0; background: var(--accent-grad); color: #fff; }
+  .btn-submit:hover { filter: brightness(1.05); }
+  .btn-reset { border: 1px solid #ddd0b4; background: #fff; color: var(--ink-soft); font-weight: 500; }
+
+  .note {
+    margin-top: 18px; font-size: 12px; color: var(--ink-faint);
+    background: #f7efdf; border: 1px dashed #dcc9a4; border-radius: 10px; padding: 10px 14px;
+  }
+  .note b { color: var(--accent-deep); }
+
+  #toast {
+    position: fixed; left: 50%; bottom: 32px; transform: translateX(-50%) translateY(12px);
+    background: rgba(50, 40, 28, .92); color: #fff7ea; font-size: 13px;
+    padding: 10px 20px; border-radius: 999px; opacity: 0; pointer-events: none;
+    transition: opacity .25s, transform .25s; max-width: 86vw; text-align: center;
+  }
+  #toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 620px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="banner">
+    <h1><span class="logo">赢</span>赢面 · 模拟网申表单（离线演示页）</h1>
+    <p>这是「赢面网申自动填表助手」的零依赖离线测试页：纯静态 HTML，不联网、不发送任何数据，随便怎么折腾都没有风险。打开它，再运行油猴脚本或浏览器扩展，点「一键填入」即可看到自动填表效果。</p>
+    <span class="badge">✅ 支持 15+ 字段自动识别</span>
+    <span class="badge">✅ 含隐藏字段 / 密码字段（脚本必须跳过）</span>
+    <span class="badge">✅ 提交按钮只做本地演示</span>
+  </header>
+
+  <nav class="menu">
+    <button id="tabCampus" class="on" type="button">校园招聘</button>
+    <button id="tabSocial" type="button">社会招聘</button>
+  </nav>
+
+  <!-- ==================== 校园招聘表单 ==================== -->
+  <form class="card" id="formCampus" autocomplete="off">
+    <div class="sec-title">基本信息</div>
+    <div class="grid">
+      <div class="field">
+        <label for="c-name">姓名<span class="req">*</span></label>
+        <input id="c-name" name="realname" type="text" placeholder="请填写真实姓名">
+      </div>
+      <div class="field">
+        <label for="c-phone">手机号码<span class="req">*</span></label>
+        <input id="c-phone" name="mobile" type="text" placeholder="用于接收面试通知" inputmode="tel">
+      </div>
+      <div class="field">
+        <label for="c-email">电子邮箱<span class="req">*</span></label>
+        <input id="c-email" name="email" type="text" placeholder="name@example.com">
+      </div>
+      <div class="field">
+        <label for="c-city">所在城市</label>
+        <input id="c-city" name="liveCity" type="text" placeholder="如 杭州">
+      </div>
+    </div>
+
+    <div class="sec-title">教育背景</div>
+    <div class="grid">
+      <div class="field">
+        <label for="c-school">毕业院校<span class="req">*</span></label>
+        <input id="c-school" name="school" type="text" placeholder="学校全称">
+      </div>
+      <div class="field">
+        <label for="c-degree">学历<span class="req">*</span></label>
+        <select id="c-degree" name="education">
+          <option value="">请选择学历</option>
+          <option value="大专">大专</option>
+          <option value="本科">本科</option>
+          <option value="硕士">硕士</option>
+          <option value="博士">博士</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="c-major">专业</label>
+        <input id="c-major" name="major" type="text" placeholder="所学专业">
+      </div>
+      <div class="field">
+        <label for="c-gradyear">毕业年份</label>
+        <input id="c-gradyear" name="gradYear" type="text" placeholder="如 2026">
+      </div>
+    </div>
+
+    <div class="sec-title">求职意向</div>
+    <div class="grid">
+      <div class="field">
+        <label for="c-position">期望岗位<span class="req">*</span></label>
+        <input id="c-position" name="expectJob" type="text" placeholder="如 前端开发工程师">
+      </div>
+      <div class="field">
+        <label for="c-startdate">到岗时间</label>
+        <input id="c-startdate" name="startDate" type="text" placeholder="如 一周内">
+      </div>
+      <div class="field full">
+        <label for="c-jd">岗位描述（此字段<b>不应</b>被自动填写，脚本会按排除词跳过）</label>
+        <textarea id="c-jd" name="jobDesc" placeholder="招聘方填写的岗位说明，求职者无需填写"></textarea>
+      </div>
+    </div>
+
+    <div class="sec-title">作品与链接</div>
+    <div class="grid">
+      <div class="field">
+        <label for="c-github">GitHub / 代码仓库</label>
+        <input id="c-github" name="githubUrl" type="text" placeholder="https://github.com/yourname">
+      </div>
+      <div class="field">
+        <label for="c-portfolio">作品集 / 个人网站</label>
+        <input id="c-portfolio" name="portfolio" type="text" placeholder="https://...">
+      </div>
+    </div>
+
+    <div class="sec-title">自我展示</div>
+    <div class="grid">
+      <div class="field full">
+        <label for="c-intro">自我介绍</label>
+        <textarea id="c-intro" name="aboutMe" rows="4" placeholder="两三句话介绍自己"></textarea>
+      </div>
+      <div class="field full">
+        <label for="c-strengths">核心优势</label>
+        <textarea id="c-strengths" name="strengths" rows="3" placeholder="你的差异化亮点"></textarea>
+      </div>
+    </div>
+
+    <div class="sec-title">其他信息（表格布局，测试标签在左侧单元格的识别）</div>
+    <table class="tlayout">
+      <tr>
+        <th>英语等级</th>
+        <td><input id="c-remark" name="remark" type="text" placeholder="如 CET-6"></td>
+      </tr>
+    </table>
+
+    <div class="sec-title">安全测试字段（脚本必须跳过，绝不能填）</div>
+    <div class="grid">
+      <div class="field">
+        <label for="c-pwd">账户密码（模拟字段）</label>
+        <input id="c-pwd" name="password" type="password" placeholder="password 类型：脚本必须跳过">
+      </div>
+      <div class="field">
+        <label for="c-hidden">隐藏字段（模拟字段）</label>
+        <input id="c-hidden" name="sourceChannel" type="hidden" value="campus-2026">
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn-reset" type="button" id="btnReset">重置表单</button>
+      <button class="btn-submit" type="submit">提交申请（仅本地演示）</button>
+    </div>
+
+    <p class="note"><b>提示：</b>本页面提交按钮只做本地弹窗演示，不发送任何网络请求；隐藏字段与密码字段用于验证脚本的「安全跳过」逻辑——自动填表后请检查它们是否仍为空。</p>
+  </form>
+
+  <!-- ==================== 社会招聘表单 ==================== -->
+  <form class="card hidden" id="formSocial" autocomplete="off">
+    <div class="sec-title">联系方式</div>
+    <div class="grid">
+      <div class="field">
+        <label for="s-name">姓名<span class="req">*</span></label>
+        <input id="s-name" name="fullName" type="text" placeholder="真实姓名">
+      </div>
+      <div class="field">
+        <label for="s-phone">联系电话<span class="req">*</span></label>
+        <input id="s-phone" name="tel" type="text" placeholder="手机号码" inputmode="tel">
+      </div>
+      <div class="field">
+        <label for="s-email">邮箱</label>
+        <input id="s-email" name="e-mail" type="text" placeholder="name@example.com">
+      </div>
+      <div class="field">
+        <label for="s-city">现居城市</label>
+        <input id="s-city" name="location" type="text" placeholder="如 上海">
+      </div>
+    </div>
+
+    <div class="sec-title">求职意向</div>
+    <div class="grid">
+      <div class="field">
+        <label for="s-position">应聘岗位<span class="req">*</span></label>
+        <select id="s-position" name="jobTitle">
+          <option value="">请选择岗位</option>
+          <option value="前端开发工程师">前端开发工程师</option>
+          <option value="后端开发工程师">后端开发工程师</option>
+          <option value="测试开发工程师">测试开发工程师</option>
+          <option value="产品经理">产品经理</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="s-salary">期望薪资</label>
+        <input id="s-salary" name="salary" type="text" placeholder="如 15-20K">
+      </div>
+      <div class="field full">
+        <label for="s-exp">工作 / 实习经历</label>
+        <textarea id="s-exp" name="experience" rows="4" placeholder="简述最近一段经历"></textarea>
+      </div>
+      <div class="field full">
+        <label for="s-intro">个人简介</label>
+        <textarea id="s-intro" name="intro" rows="3" placeholder="一段话介绍自己"></textarea>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn-reset" type="button" id="btnReset2">重置表单</button>
+      <button class="btn-submit" type="submit">提交申请（仅本地演示）</button>
+    </div>
+  </form>
+
+  <p class="note" style="margin-top:20px">
+    <b>测试清单：</b>① 姓名 / 手机 / 邮箱 / 城市 / 学校 / 学历下拉 / 专业 / 毕业年份 / 期望岗位 / GitHub / 作品集 / 自我介绍 / 核心优势 均应被正确填入；
+    ② 下拉框（学历、社招岗位）应自动选中对应选项；
+    ③ 隐藏字段与密码字段必须保持为空；
+    ④ 「岗位描述」不应被误填。
+  </p>
+
+</div>
+<div id="toast"></div>
+
+<script>
+  // 仅演示用：拦截提交，不发送任何请求
+  var toastEl = document.getElementById('toast');
+  var timer = null;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('on');
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(function () { toastEl.classList.remove('on'); }, 2800);
+  }
+
+  function bindForm(formId, name) {
+    var form = document.getElementById(formId);
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      toast('✅（演示）' + name + '已「提交」——本页不会发送任何网络请求');
+    });
+  }
+  bindForm('formCampus', '校园招聘表单');
+  bindForm('formSocial', '社会招聘表单');
+
+  document.getElementById('btnReset').addEventListener('click', function () {
+    document.getElementById('formCampus').reset();
+    toast('已重置校园招聘表单');
+  });
+  document.getElementById('btnReset2').addEventListener('click', function () {
+    document.getElementById('formSocial').reset();
+    toast('已重置社会招聘表单');
+  });
+
+  var tabCampus = document.getElementById('tabCampus');
+  var tabSocial = document.getElementById('tabSocial');
+  var fCampus = document.getElementById('formCampus');
+  var fSocial = document.getElementById('formSocial');
+  tabCampus.addEventListener('click', function () {
+    tabCampus.classList.add('on'); tabSocial.classList.remove('on');
+    fCampus.classList.remove('hidden'); fSocial.classList.add('hidden');
+  });
+  tabSocial.addEventListener('click', function () {
+    tabSocial.classList.add('on'); tabCampus.classList.remove('on');
+    fSocial.classList.remove('hidden'); fCampus.classList.add('hidden');
+  });
+</script>
+</body>
+</html>

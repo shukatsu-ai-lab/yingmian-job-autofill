@@ -1,0 +1,104 @@
+/* 暖纸白 + 墨黑 + 翡翠绿 */
+:root {
+  --paper: #FAF9F6;
+  --ink: #141518;
+  --jade: #0E7A56;
+  --line: #dcd9d2;
+  --muted: #6b6f76;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  width: 360px;
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 13px/1.5 system-ui, "Segoe UI", "Microsoft YaHei", sans-serif;
+}
+
+header { padding: 14px 16px 4px; }
+h1 { margin: 0; font-size: 17px; }
+.sub { margin: 2px 0 0; font-size: 11px; color: var(--muted); }
+
+.tabs { display: flex; gap: 8px; padding: 10px 16px 0; }
+.tab {
+  flex: 1;
+  padding: 8px 0;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.tab.active { background: var(--jade); border-color: var(--jade); color: #fff; }
+
+.panel { display: none; padding: 12px 16px; max-height: 320px; overflow-y: auto; }
+.panel.active { display: block; }
+
+.field { display: block; margin-bottom: 8px; }
+.field span { display: block; font-size: 12px; color: #4a4e55; margin-bottom: 2px; }
+.field input,
+textarea {
+  width: 100%;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+}
+.field input:focus,
+textarea:focus {
+  outline: 2px solid var(--jade);
+  outline-offset: -1px;
+  border-color: var(--jade);
+}
+textarea { resize: vertical; }
+
+.field-label { display: block; margin: 0 0 4px; font-size: 12px; color: #4a4e55; }
+
+.json-row { display: flex; gap: 8px; margin-top: 10px; }
+.json-row button {
+  flex: 1;
+  padding: 7px 0;
+  border: 1px solid var(--jade);
+  color: var(--jade);
+  background: transparent;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 12px;
+}
+.json-row button:hover { background: rgba(14, 122, 86, 0.08); }
+
+button.primary {
+  display: block;
+  width: 100%;
+  padding: 10px 0;
+  background: var(--jade);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+}
+button.primary:hover { background: #0c6a4b; }
+
+#btn-fill { width: calc(100% - 32px); margin: 4px 16px 0; font-weight: 600; }
+
+.hint { margin: 6px 0 0; font-size: 11px; color: var(--muted); }
+
+.status { min-height: 16px; margin: 8px 16px 0; font-size: 12px; color: var(--jade); }
+.status.err { color: #b3261e; }
+
+footer {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  padding: 10px 0 14px;
+  font-size: 11px;
+  color: #8a8e95;
+}
+footer a { color: var(--jade); text-decoration: none; }
+footer a:hover { text-decoration: underline; }
